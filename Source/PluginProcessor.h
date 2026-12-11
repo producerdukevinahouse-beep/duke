@@ -49,7 +49,7 @@ private:
     double sourceSampleRate = 44100.0, currentSampleRate = 44100.0;
     std::array<Voice, 32> voices;
     juce::dsp::StateVariableTPTFilter<float> filters[2];
-    juce::dsp::Reverb reverb;
+    juce::Reverb reverb;
     Delay delay[2] { Delay(192000), Delay(192000) };
     float lfoPhase = 0.0f;
     int downsampleCounter = 0;
