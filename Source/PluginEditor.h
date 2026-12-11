@@ -12,6 +12,7 @@ public:
 
 private:
     DukeVSTAudioProcessor& processor;
+    std::unique_ptr<juce::FileChooser> fileChooser;
     juce::TextButton loadButton { "LOAD SAMPLE" };
     juce::Label sampleLabel;
     juce::Slider attack, decay, sustain, release, cutoff, resonance, drive, mix, width, lfoRate, lfoDepth, output;
