@@ -1,94 +1,135 @@
 #include "PluginEditor.h"
 
-DukeVSTAudioProcessorEditor::DukeVSTAudioProcessorEditor (DukeVSTAudioProcessor& p)
+DukeVSTAudioProcessorEditor::DukeVSTAudioProcessorEditor(DukeVSTAudioProcessor& p)
     : AudioProcessorEditor(&p), processor(p)
 {
     setSize(760, 500);
-    auto setup = [this](juce::Slider& s, const juce::String& id, const juce::String& name)
-    { setupSlider(s, id, name); };
-    setup(attack,"attack","ATTACK"); setup(decay,"decay","DECAY");
-    setup(sustain,"sustain","SUSTAIN"); setup(release,"release","RELEASE");
-    setup(cutoff,"cutoff","CUTOFF"); setup(resonance,"resonance","RESONANCE");
-    setup(drive,"drive","DRIVE"); setup(mix,"mix","MIX");
-    setup(width,"width","STEREO WIDTH"); setup(lfoRate,"lfoRate","LFO RATE");
-    setup(lfoDepth,"lfoDepth","TREMOLO"); setup(output,"gain","OUTPUT");
     addAndMakeVisible(loadButton);
-    loadButton.onClick = [this]
-    {
-        fileChooser = std::make_unique<juce::FileChooser>(
-            "Select an audio sample", juce::File{},
-            "*.wav;*.aif;*.aiff;*.flac;*.mp3");
-
-        juce::Component::SafePointer<DukeVSTAudioProcessorEditor> safeThis(this);
-        fileChooser->launchAsync(
-            juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles,
-            [safeThis](const juce::FileChooser& chooser)
-            {
-                if (safeThis == nullptr)
-                    return;
-
-                const auto selectedFile = chooser.getResult();
-                if (selectedFile.existsAsFile() && safeThis->processor.loadSample(selectedFile))
-                    safeThis->sampleLabel.setText(safeThis->processor.getSampleName(),
-                                                  juce::dontSendNotification);
-            });
-    };
     addAndMakeVisible(sampleLabel);
     sampleLabel.setText(processor.getSampleName(), juce::dontSendNotification);
-    sampleLabel.setColour(juce::Label::textColourId, juce::Colours::white);
+    sampleLabel.setColour(juce::Label::textColourId, juce::Colour(0xffd8e5dc));
+    sampleLabel.setColour(juce::Label::backgroundColourId, juce::Colour(0xff101817));
+    loadButton.onClick = [this] {
+        fileChooser = std::make_unique<juce::FileChooser>("Load audio sample", juce::File{}, "*.wav;*.aif;*.aiff;*.flac;*.mp3");
+        juce::Component::SafePointer<DukeVSTAudioProcessorEditor> safeThis(this);
+        fileChooser->launchAsync(juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles,
+            [safeThis](const juce::FileChooser& chooser) {
+                if (safeThis == nullptr) return;
+                const auto file = chooser.getResult();
+                if (file.existsAsFile() && safeThis->processor.loadSample(file))
+                    safeThis->sampleLabel.setText(safeThis->processor.getSampleName(), juce::dontSendNotification);
+            });
+    };
+
+    addKnob("reverbMix","WET",0,1,0.01,24,105);
+    addKnob("reverbSize","SIZE",0,1,0.01,94,105);
+    addKnob("reverbDamp","DAMP",0,1,0.01,164,105);
+    addKnob("preDelay","PRE DELAY",0,250,1,234,105);
+    addKnob("delayTime","TIME",1,1800,1,520,105);
+    addKnob("delayFeedback","FEEDBACK",0,0.95,0.01,590,105);
+    addKnob("delayMix","MIX",0,1,0.01,660,105);
+    addKnob("lfoRate","RATE",0.05,20,0.01,194,290);
+    addKnob("lfoDepth","DEPTH",0,1,0.01,260,290);
+    addKnob("filterLfo","FILTER MOD",0,1,0.01,326,290);
+    addKnob("attack","ATTACK",0.001,2,0.001,355,290);
+    addKnob("decay","DECAY",0.005,3,0.001,414,290);
+    addKnob("sustain","SUSTAIN",0,1,0.01,473,290);
+    addKnob("release","RELEASE",0.005,5,0.001,532,290);
+    addKnob("cutoff","CUTOFF",20,20000,1,20,390);
+    addKnob("resonance","RESONANCE",0.1,1,0.01,88,390);
+    addKnob("drive","DRIVE",0,1,0.01,625,290);
+    addKnob("mix","DRIVE MIX",0,1,0.01,690,290);
+    addKnob("width","WIDTH",0,2,0.01,625,390);
+    addKnob("pan","PAN",-1,1,0.01,690,390);
+
     addAndMakeVisible(filterType);
     filterType.addItem("LOW PASS",1); filterType.addItem("BAND PASS",2); filterType.addItem("HIGH PASS",3);
-    filterAttachment = std::make_unique<juce::AudioProcessorValueTreeState::ComboBoxAttachment>(processor.parameters,"filterType",filterType);
+    filterAttachment = std::make_unique<ComboAttachment>(processor.parameters,"filterType",filterType);
     addAndMakeVisible(distortionType);
     distortionType.addItem("TAPE",1); distortionType.addItem("TUBE",2);
     distortionType.addItem("TRANSISTOR",3); distortionType.addItem("SOFT CLIP",4);
     distortionType.addItem("HARD CLIP",5); distortionType.addItem("DOWNSAMPLE",6);
     distortionType.addItem("BITCRUSH",7); distortionType.addItem("FUZZ",8);
-    distortionAttachment = std::make_unique<juce::AudioProcessorValueTreeState::ComboBoxAttachment>(processor.parameters,"distType",distortionType);
-    addAndMakeVisible(loop); addAndMakeVisible(mono);
-    buttonAttachments.push_back(std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment>(processor.parameters,"loop",loop));
-    buttonAttachments.push_back(std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment>(processor.parameters,"mono",mono));
+    distortionAttachment = std::make_unique<ComboAttachment>(processor.parameters,"distType",distortionType);
+    addAndMakeVisible(reverbOn); addAndMakeVisible(delayOn); addAndMakeVisible(pingPong); addAndMakeVisible(arpOn);
+    attachButton(reverbOn,"reverbOn"); attachButton(delayOn,"delayOn");
+    attachButton(pingPong,"pingPong"); attachButton(arpOn,"arpOn");
+    addAndMakeVisible(bypassButton);
+    bypassButton.setEnabled(false);
 }
 
-void DukeVSTAudioProcessorEditor::setupSlider(juce::Slider& s, const juce::String& id, const juce::String& name)
+void DukeVSTAudioProcessorEditor::addKnob(const juce::String& id, const juce::String& caption,
+                                           double min, double max, double step, int x, int y, int w, int h)
 {
-    addAndMakeVisible(s);
-    s.setSliderStyle(juce::Slider::RotaryHorizontalVerticalDrag);
-    s.setTextBoxStyle(juce::Slider::TextBoxBelow,false,64,18);
-    s.setColour(juce::Slider::rotarySliderFillColourId, juce::Colour(0xff8bea35));
-    s.setColour(juce::Slider::textBoxTextColourId, juce::Colours::white);
-    s.setName(name);
-    attachments.push_back(std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>(processor.parameters,id,s));
+    Knob k;
+    k.slider = std::make_unique<juce::Slider>();
+    k.label = std::make_unique<juce::Label>();
+    addAndMakeVisible(*k.slider);
+    addAndMakeVisible(*k.label);
+    k.slider->setSliderStyle(juce::Slider::RotaryHorizontalVerticalDrag);
+    k.slider->setTextBoxStyle(juce::Slider::TextBoxBelow,false,54,16);
+    k.slider->setRange(min,max,step);
+    k.slider->setColour(juce::Slider::rotarySliderFillColourId,juce::Colour(0xff21e89a));
+    k.slider->setColour(juce::Slider::rotarySliderOutlineColourId,juce::Colour(0xff263d3a));
+    k.slider->setColour(juce::Slider::thumbColourId,juce::Colour(0xffd9fff0));
+    k.slider->setColour(juce::Slider::textBoxTextColourId,juce::Colours::white);
+    k.label->setText(caption,juce::dontSendNotification);
+    k.label->setJustificationType(juce::Justification::centred);
+    k.label->setColour(juce::Label::textColourId,juce::Colour(0xffc6d8d1));
+    k.slider->setBounds(x,y,w,h-18);
+    k.label->setBounds(x-4,y+h-20,w+8,16);
+    k.attachment = std::make_unique<SliderAttachment>(processor.parameters,id,*k.slider);
+    knobs.push_back(std::move(k));
+}
+
+void DukeVSTAudioProcessorEditor::attachButton(juce::ToggleButton& b, const juce::String& id)
+{
+    b.setColour(juce::ToggleButton::textColourId,juce::Colour(0xffd5e8df));
+    b.setColour(juce::ToggleButton::tickColourId,juce::Colour(0xff21e89a));
+    buttonAttachments.push_back(std::make_unique<ButtonAttachment>(processor.parameters,id,b));
 }
 
 void DukeVSTAudioProcessorEditor::paint(juce::Graphics& g)
 {
-    g.fillAll(juce::Colour(0xff090d0b));
-    g.setColour(juce::Colour(0xff8bea35));
-    g.fillRoundedRectangle(18,16,724,58,12.0f);
-    g.setColour(juce::Colour(0xff101810));
-    g.setFont(juce::Font(29.0f,juce::Font::bold));
-    g.drawText("DUKE VST",32,20,260,34,juce::Justification::left);
-    g.setFont(juce::Font(12.0f));
-    g.drawText("MODERN SAMPLE INSTRUMENT  /  SOUND DESIGN",34,52,430,15,juce::Justification::left);
-    auto section = [&g](const juce::String& t, int x, int y, int w)
-    {
-        g.setColour(juce::Colour(0xff151d17)); g.fillRoundedRectangle((float)x,(float)y,(float)w,150.0f,8.0f);
-        g.setColour(juce::Colour(0xff8bea35)); g.setFont(juce::Font(13.0f, juce::Font::bold)); g.drawText(t,x+10,y+7,w-20,20,juce::Justification::left);
+    const auto bg = juce::Colour(0xff0a1112);
+    const auto panel = juce::Colour(0xff111b1d);
+    const auto edge = juce::Colour(0xff263b3d);
+    const auto neon = juce::Colour(0xff20e6a0);
+    g.fillAll(bg);
+    g.setColour(panel); g.fillRoundedRectangle(8,8,744,46,8.0f);
+    g.setColour(neon); g.setFont(juce::Font(23.0f,juce::Font::bold));
+    g.drawText("DUKE VST",20,12,190,26,juce::Justification::left);
+    g.setColour(juce::Colour(0xffa6bdb6)); g.setFont(juce::Font(9.5f));
+    g.drawText("PROFESSIONAL RESONANCE & SAMPLE SYNTHESIZER",22,37,330,12,juce::Justification::left);
+    g.setColour(neon); g.drawText("INSTRUMENT ENGINE",585,24,135,16,juce::Justification::right);
+    auto panelBox = [&](int x,int y,int w,int h,const juce::String& title) {
+        g.setColour(panel); g.fillRoundedRectangle((float)x,(float)y,(float)w,(float)h,7.0f);
+        g.setColour(edge); g.drawRoundedRectangle((float)x,(float)y,(float)w,(float)h,7.0f,1.0f);
+        g.setColour(neon); g.setFont(juce::Font(10.5f,juce::Font::bold));
+        g.drawText(title,x+10,y+5,w-20,15,juce::Justification::left);
     };
-    section("ENVELOPE",18,90,350); section("FILTER",380,90,362);
-    section("DRIVE / SATURATION",18,252,350); section("STEREO / LFO",380,252,362);
+    panelBox(8,62,360,205,"REVERB CONTROLS  /  HYDRO SPACE");
+    panelBox(376,62,376,205,"ECHOF LUX  /  DELAY CONTROLS");
+    panelBox(8,275,180,213,"FILTER  /  TONE SHAPER");
+    panelBox(194,275,420,213,"FLUXFORM LFO  /  AMP ENVELOPE");
+    panelBox(620,275,132,213,"DRIVE / STEREO");
+    g.setColour(juce::Colour(0xff1c3535));
+    g.drawLine(18,250,742,250,1.0f);
+    g.setColour(juce::Colour(0xff819992)); g.setFont(juce::Font(9.0f));
+    g.drawText("ARPA-X4 MATRIX     NEUROFIELD MAPPER     DRIFTCORE",18,252,720,12,juce::Justification::centred);
+    g.setColour(neon);
+    g.fillEllipse(350,244,7,7); g.fillEllipse(708,244,7,7);
 }
 
 void DukeVSTAudioProcessorEditor::resized()
 {
-    loadButton.setBounds(28,116,120,28); sampleLabel.setBounds(158,116,195,28);
-    attack.setBounds(28,150,78,82); decay.setBounds(108,150,78,82);
-    sustain.setBounds(188,150,78,82); release.setBounds(268,150,78,82);
-    filterType.setBounds(398,120,150,26);
-    cutoff.setBounds(398,150,100,82); resonance.setBounds(520,150,100,82);
-    loop.setBounds(630,155,90,24); mono.setBounds(630,185,90,24);
-    drive.setBounds(28,310,90,82); mix.setBounds(125,310,90,82); output.setBounds(230,310,90,82);
-    distortionType.setBounds(25,410,325,26);
-    width.setBounds(398,310,100,82); lfoRate.setBounds(510,310,100,82); lfoDepth.setBounds(622,310,100,82);
+    loadButton.setBounds(20,70,108,24);
+    sampleLabel.setBounds(136,70,215,24);
+    reverbOn.setBounds(20,226,58,22);
+    delayOn.setBounds(386,226,58,22);
+    pingPong.setBounds(446,226,86,22);
+    arpOn.setBounds(280,70,70,22);
+    filterType.setBounds(18,305,150,24);
+    distortionType.setBounds(626,370,118,25);
+    bypassButton.setBounds(664,12,78,24);
 }
