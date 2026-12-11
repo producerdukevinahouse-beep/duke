@@ -3,7 +3,7 @@
 DukeVSTAudioProcessorEditor::DukeVSTAudioProcessorEditor(DukeVSTAudioProcessor& p)
     : AudioProcessorEditor(&p), processor(p)
 {
-    setSize(760, 500);
+    setSize(1100, 720);
     addAndMakeVisible(loadButton);
     addAndMakeVisible(sampleLabel);
     sampleLabel.setText(processor.getSampleName(), juce::dontSendNotification);
@@ -96,40 +96,40 @@ void DukeVSTAudioProcessorEditor::paint(juce::Graphics& g)
     const auto edge = juce::Colour(0xff263b3d);
     const auto neon = juce::Colour(0xff20e6a0);
     g.fillAll(bg);
-    g.setColour(panel); g.fillRoundedRectangle(8,8,744,46,8.0f);
+    g.setColour(panel); g.fillRoundedRectangle(12,10,1076,58,10.0f);
     g.setColour(neon); g.setFont(juce::Font(23.0f,juce::Font::bold));
-    g.drawText("DUKE VST",20,12,190,26,juce::Justification::left);
+    g.drawText("DUKE VST",28,16,220,30,juce::Justification::left);
     g.setColour(juce::Colour(0xffa6bdb6)); g.setFont(juce::Font(9.5f));
-    g.drawText("PROFESSIONAL RESONANCE & SAMPLE SYNTHESIZER",22,37,330,12,juce::Justification::left);
-    g.setColour(neon); g.drawText("INSTRUMENT ENGINE",585,24,135,16,juce::Justification::right);
+    g.drawText("PROFESSIONAL SAMPLE SYNTHESIS  /  SOUND DESIGN WORKSTATION",30,46,480,14,juce::Justification::left);
+    g.setColour(neon); g.drawText("VST3  •  DUKE ENTERTAINMENT",790,30,270,18,juce::Justification::right);
     auto panelBox = [&](int x,int y,int w,int h,const juce::String& title) {
         g.setColour(panel); g.fillRoundedRectangle((float)x,(float)y,(float)w,(float)h,7.0f);
         g.setColour(edge); g.drawRoundedRectangle((float)x,(float)y,(float)w,(float)h,7.0f,1.0f);
         g.setColour(neon); g.setFont(juce::Font(10.5f,juce::Font::bold));
         g.drawText(title,x+10,y+5,w-20,15,juce::Justification::left);
     };
-    panelBox(8,62,360,205,"REVERB CONTROLS  /  HYDRO SPACE");
-    panelBox(376,62,376,205,"ECHOF LUX  /  DELAY CONTROLS");
-    panelBox(8,275,180,213,"FILTER  /  TONE SHAPER");
-    panelBox(194,275,420,213,"FLUXFORM LFO  /  AMP ENVELOPE");
-    panelBox(620,275,132,213,"DRIVE / STEREO");
+    panelBox(12,80,520,250,"HYDRO SPACE  /  REVERB ENGINE");
+    panelBox(542,80,546,250,"ECHOFLUX  /  STEREO DELAY");
+    panelBox(12,344,220,350,"DUAL FILTER  /  TONE");
+    panelBox(242,344,600,350,"FLUXFORM  /  AMP ENVELOPE");
+    panelBox(852,344,236,350,"BITMORPH  /  STEREO");
     g.setColour(juce::Colour(0xff1c3535));
-    g.drawLine(18,250,742,250,1.0f);
+    g.drawLine(24,334,1076,334,1.0f);
     g.setColour(juce::Colour(0xff819992)); g.setFont(juce::Font(9.0f));
-    g.drawText("ARPA-X4 MATRIX     NEUROFIELD MAPPER     DRIFTCORE",18,252,720,12,juce::Justification::centred);
+    g.drawText("ARPA-X4 MATRIX     •     NEUROFIELD MAPPER     •     DRIFTCORE     •     MODCURVE / GATE LOOP",24,335,1052,18,juce::Justification::centred);
     g.setColour(neon);
-    g.fillEllipse(350,244,7,7); g.fillEllipse(708,244,7,7);
+    g.fillEllipse(520,340,7,7); g.fillEllipse(1060,340,7,7);
 }
 
 void DukeVSTAudioProcessorEditor::resized()
 {
-    loadButton.setBounds(20,70,108,24);
-    sampleLabel.setBounds(136,70,215,24);
-    reverbOn.setBounds(20,226,58,22);
-    delayOn.setBounds(386,226,58,22);
-    pingPong.setBounds(446,226,86,22);
-    arpOn.setBounds(280,70,70,22);
-    filterType.setBounds(18,305,150,24);
-    distortionType.setBounds(626,370,118,25);
-    bypassButton.setBounds(664,12,78,24);
+    loadButton.setBounds(28,88,116,28);
+    sampleLabel.setBounds(152,88,330,28);
+    reverbOn.setBounds(28,292,62,24);
+    delayOn.setBounds(558,292,62,24);
+    pingPong.setBounds(628,292,94,24);
+    arpOn.setBounds(494,88,76,28);
+    filterType.setBounds(28,388,184,28);
+    distortionType.setBounds(866,388,204,28);
+    bypassButton.setBounds(972,24,96,28);
 }
