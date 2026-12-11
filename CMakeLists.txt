@@ -1,6 +1,7 @@
 cmake_minimum_required(VERSION 3.22)
 project(DukeVST VERSION 0.4.1)
 
+# CI rebuild marker: hosted Windows 2022 runner with Visual Studio 2022 x64.
 include(FetchContent)
 FetchContent_Declare(JUCE
     GIT_REPOSITORY https://github.com/juce-framework/JUCE.git
