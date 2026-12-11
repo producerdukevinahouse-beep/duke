@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(DukeVST VERSION 0.4.2)
+project(DukeVST VERSION 0.5.0)
 
 include(FetchContent)
 FetchContent_Declare(JUCE
