@@ -15,12 +15,23 @@ DukeVSTAudioProcessorEditor::DukeVSTAudioProcessorEditor (DukeVSTAudioProcessor&
     addAndMakeVisible(loadButton);
     loadButton.onClick = [this]
     {
-        juce::FileChooser chooser("Select an audio sample", juce::File{}, "*.wav;*.aif;*.aiff;*.flac;*.mp3");
-        if (chooser.browseForFileToOpen())
-        {
-            processor.loadSample(chooser.getResult());
-            sampleLabel.setText(processor.getSampleName(), juce::dontSendNotification);
-        }
+        fileChooser = std::make_unique<juce::FileChooser>(
+            "Select an audio sample", juce::File{},
+            "*.wav;*.aif;*.aiff;*.flac;*.mp3");
+
+        juce::Component::SafePointer<DukeVSTAudioProcessorEditor> safeThis(this);
+        fileChooser->launchAsync(
+            juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles,
+            [safeThis](const juce::FileChooser& chooser)
+            {
+                if (safeThis == nullptr)
+                    return;
+
+                const auto selectedFile = chooser.getResult();
+                if (selectedFile.existsAsFile() && safeThis->processor.loadSample(selectedFile))
+                    safeThis->sampleLabel.setText(safeThis->processor.getSampleName(),
+                                                  juce::dontSendNotification);
+            });
     };
     addAndMakeVisible(sampleLabel);
     sampleLabel.setText(processor.getSampleName(), juce::dontSendNotification);
@@ -58,12 +69,12 @@ void DukeVSTAudioProcessorEditor::paint(juce::Graphics& g)
     g.setColour(juce::Colour(0xff101810));
     g.setFont(juce::Font(29.0f,juce::Font::bold));
     g.drawText("DUKE VST",32,20,260,34,juce::Justification::left);
-    g.setFont(12.0f);
+    g.setFont(juce::Font(12.0f));
     g.drawText("MODERN SAMPLE INSTRUMENT  /  SOUND DESIGN",34,52,430,15,juce::Justification::left);
     auto section = [&g](const juce::String& t, int x, int y, int w)
     {
         g.setColour(juce::Colour(0xff151d17)); g.fillRoundedRectangle((float)x,(float)y,(float)w,150.0f,8.0f);
-        g.setColour(juce::Colour(0xff8bea35)); g.setFont(13.0f, juce::Font::bold); g.drawText(t,x+10,y+7,w-20,20,juce::Justification::left);
+        g.setColour(juce::Colour(0xff8bea35)); g.setFont(juce::Font(13.0f, juce::Font::bold)); g.drawText(t,x+10,y+7,w-20,20,juce::Justification::left);
     };
     section("ENVELOPE",18,90,350); section("FILTER",380,90,362);
     section("DRIVE / SATURATION",18,252,350); section("STEREO / LFO",380,252,362);
